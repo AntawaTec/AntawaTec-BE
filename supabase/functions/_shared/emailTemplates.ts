@@ -49,6 +49,7 @@ export interface QuoteSnapshotSection {
 export interface QuoteSnapshot {
   quote_number?: number | null;
   subtotal?: number | null;
+  discount?: number | null; // 0058: antes de IVA; total = subtotal − discount + tax
   tax?: number | null;
   total?: number | null;
   sections: QuoteSnapshotSection[];
@@ -208,12 +209,21 @@ function quoteTables(q: QuoteSnapshot): string {
     })
     .join("\n");
 
+  // Sin descuento no se pinta la fila (los correos de antes de 0058 quedan idénticos).
+  const discount = Number(q.discount ?? 0);
+  const discountRow = discount > 0
+    ? `            <tr>
+              <td align="right" style="padding:4px 4px;${FONT};font-size:13px;color:#6b7280;">Descuento</td>
+              <td align="right" style="padding:4px 4px;${FONT};font-size:13px;color:#374151;white-space:nowrap;">− ${esc(money(discount))}</td>
+            </tr>
+`
+    : "";
   const totals = `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px 0;">
             <tr>
               <td align="right" style="padding:4px 4px;${FONT};font-size:13px;color:#6b7280;">Subtotal</td>
               <td align="right" width="120" style="padding:4px 4px;${FONT};font-size:13px;color:#374151;white-space:nowrap;">${esc(money(q.subtotal))}</td>
             </tr>
-            <tr>
+${discountRow}            <tr>
               <td align="right" style="padding:4px 4px;${FONT};font-size:13px;color:#6b7280;">IVA</td>
               <td align="right" style="padding:4px 4px;${FONT};font-size:13px;color:#374151;white-space:nowrap;">${esc(money(q.tax))}</td>
             </tr>

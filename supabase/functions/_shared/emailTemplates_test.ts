@@ -101,3 +101,23 @@ Deno.test("quote_ready reenviado (0054): asunto y cuerpo dicen que es la versió
   assertStringIncludes(mail.html, "Esta versión reemplaza a la que te enviamos antes");
   assertEquals(mail.html.includes("está lista para tu revisión"), false);
 });
+
+Deno.test("quote_ready con descuento (0058): pinta la fila Descuento y el total neto", () => {
+  const mail = renderEmail(
+    "quote_ready",
+    payload({ quote: { quote_number: 3, subtotal: 100, discount: 10, tax: 13.5, total: 103.5, sections: [] } }),
+  )!;
+  assertStringIncludes(mail.html, "Descuento");
+  assertStringIncludes(mail.html, "− $ 10,00");
+  assertStringIncludes(mail.html, "103,50");
+});
+
+Deno.test("quote_ready sin descuento: no aparece la fila (correos de antes de 0058 iguales)", () => {
+  for (const discount of [undefined, null, 0]) {
+    const mail = renderEmail(
+      "quote_ready",
+      payload({ quote: { quote_number: 2, subtotal: 20, discount, tax: 3, total: 23, sections: [] } }),
+    )!;
+    assertEquals(mail.html.includes("Descuento"), false);
+  }
+});

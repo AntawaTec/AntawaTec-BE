@@ -215,13 +215,14 @@ async function loadQuoteSnapshots(
   for (const part of chunk(ids)) {
     const { data, error } = await admin
       .from("quotes")
-      .select("id, quote_number, subtotal, tax, total")
+      .select("id, quote_number, subtotal, discount, tax, total")
       .in("id", part);
     if (error) throw error;
     for (const q of data ?? []) {
       map.set(q.id as string, {
         quote_number: (q.quote_number as number) ?? null,
         subtotal: (q.subtotal as number) ?? null,
+        discount: (q.discount as number) ?? null,
         tax: (q.tax as number) ?? null,
         total: (q.total as number) ?? null,
         sections: [],
